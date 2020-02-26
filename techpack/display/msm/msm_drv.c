@@ -50,6 +50,7 @@
 #include "msm_mmu.h"
 #include "sde_wb.h"
 #include "sde_dbg.h"
+#include "sde_fence.h"
 
 /*
  * MSM driver version:
@@ -2267,6 +2268,7 @@ static int __init msm_drm_register(void)
 		return -EINVAL;
 
 	DBG("init");
+	sde_kmem_pool_init();
 	sde_rsc_rpmh_register();
 	sde_rsc_register();
 	dsi_display_register();
@@ -2295,6 +2297,7 @@ static void __exit msm_drm_unregister(void)
 	dp_display_unregister();
 	dsi_display_unregister();
 	sde_rsc_unregister();
+	sde_kmem_pool_exit();
 }
 
 module_init(msm_drm_register);

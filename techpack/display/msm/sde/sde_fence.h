@@ -52,6 +52,17 @@ enum sde_fence_event {
 	SDE_FENCE_SIGNAL_ERROR
 };
 
+/**
+ * sde_kmem_pool_init - create the slab cache for sde fences
+ * Returns: Zero
+ */
+int sde_kmem_pool_init(void);
+
+/**
+ * sde_kmem_pool_exit - destroy the slab cache for sde fences
+ */
+void sde_kmem_pool_exit(void);
+
 #if IS_ENABLED(CONFIG_SYNC_FILE)
 /**
  * sde_sync_get - Query sync fence object from a file handle
