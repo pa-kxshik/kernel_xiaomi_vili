@@ -15,6 +15,7 @@
 #include "sde_connector.h"
 #include "msm_mmu.h"
 #include "dsi_display.h"
+#include <drm/drm_refresh_rate.h>
 #include "dsi_panel.h"
 #include "dsi_ctrl.h"
 #include "dsi_ctrl_hw.h"
@@ -8635,6 +8636,7 @@ int dsi_display_enable(struct dsi_display *display)
 	mutex_lock(&display->display_lock);
 
 	mode = display->panel->cur_mode;
+	dsi_panel_set_refresh_rate(mode->timing.refresh_rate);
 
 	if (mode->dsi_mode_flags & DSI_MODE_FLAG_DMS) {
 		rc = dsi_panel_switch(display->panel);
