@@ -1350,7 +1350,8 @@ quiet_cmd_headers_install = INSTALL $(INSTALL_HDR_PATH)/include
       cmd_headers_install = \
 	mkdir -p $(INSTALL_HDR_PATH); \
 	rsync -mrl --include='*/' --include='*\.h' --exclude='*' \
-	usr/include $(INSTALL_HDR_PATH)
+	usr/include $(INSTALL_HDR_PATH); \
+	rm -rf $(INSTALL_HDR_PATH)/include/asm $(INSTALL_HDR_PATH)/include/asm-generic
 
 PHONY += headers_install
 headers_install: headers
