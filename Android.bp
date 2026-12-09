@@ -28,16 +28,28 @@ kernel_headers_verbose = ""
 
 build = ["gen_headers_arm.bp", "gen_headers_arm64.bp"]
 
+// Bionic ships sanitized asm and asm-generic headers and expects them to be
+// used: the raw kernel copies redefine struct sigaction, _NSIG and SIGRTMIN.
+// Export every generated header except those.
+genrule_defaults {
+    name: "qti_kernel_headers_no_asm_defaults",
+    cmd: "for f in $(in); do " +
+        "rel=$${f#*/gen/}; " +
+        "case $$rel in asm/*|asm-generic/*) continue ;; esac; " +
+        "mkdir -p $(genDir)/$$(dirname $$rel) && cp $$f $(genDir)/$$rel; " +
+        "done",
+}
+
 cc_library_headers {
     name: "qti_kernel_headers",
     arch: {
         arm: {
-            generated_headers: ["qti_generate_kernel_headers_arm"],
-            export_generated_headers: ["qti_generate_kernel_headers_arm"],
+            generated_headers: ["qti_generate_kernel_headers_no_asm_arm"],
+            export_generated_headers: ["qti_generate_kernel_headers_no_asm_arm"],
         },
         arm64: {
-            generated_headers: ["qti_generate_kernel_headers_arm64"],
-            export_generated_headers: ["qti_generate_kernel_headers_arm64"],
+            generated_headers: ["qti_generate_kernel_headers_no_asm_arm64"],
+            export_generated_headers: ["qti_generate_kernel_headers_no_asm_arm64"],
         },
     },
     vendor_available: true,
