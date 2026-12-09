@@ -279,7 +279,7 @@ ifeq ($(KERNEL_BUILD), 1)
 	obj-y	+= rouleur/
 endif
 
-ifneq (,$(filter $(TARGET_PRODUCT), venus star mars haydn odin vili))
+ifneq (,$(filter $(TARGET_PRODUCT), venus star mars haydn odin vili)$(CONFIG_MACH_XIAOMI_VILI))
 	obj-y	+= cs35l41/
 endif
 
