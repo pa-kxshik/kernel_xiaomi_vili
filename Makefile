@@ -1346,8 +1346,9 @@ headerdep:
 #Default location for installed headers
 export INSTALL_HDR_PATH = $(objtree)/usr
 
-# For Android userspace, leave out every header that bionic ships a sanitized
-# copy of; mixing raw and sanitized kernel headers does not compile.
+# For Android userspace, leave out the asm headers and every linux/ header
+# that bionic ships a sanitized copy of; mixing raw and sanitized copies of
+# those does not compile. Other directories keep their QTI additions.
 BIONIC_UAPI_DIR ?= $(abs_srctree)/../../../bionic/libc/kernel/uapi
 
 quiet_cmd_headers_install = INSTALL $(INSTALL_HDR_PATH)/include
@@ -1358,7 +1359,7 @@ quiet_cmd_headers_install = INSTALL $(INSTALL_HDR_PATH)/include
 	rm -rf $(INSTALL_HDR_PATH)/include/asm $(INSTALL_HDR_PATH)/include/asm-generic; \
 	if [ -d $(BIONIC_UAPI_DIR)/linux ]; then \
 		(cd $(INSTALL_HDR_PATH)/include && \
-		find . -name '*.h' | while read h; do \
+		find ./linux -name '*.h' | while read h; do \
 			if [ -e $(BIONIC_UAPI_DIR)/$$h ]; then rm -f $$h; fi; \
 		done); \
 	fi
