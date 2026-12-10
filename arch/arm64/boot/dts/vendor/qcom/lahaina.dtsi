@@ -295,6 +295,23 @@
 	#size-cells = <2>;
 	ranges;
 
+	/*
+	 * Same region and layout as Xiaomi's ramoops_memreserve=4M, so the
+	 * stock-kernel recovery can read our console and pmsg logs. Keep it
+	 * out of the linear map: the stock kernel reserves this range from
+	 * its command line too, and mapping it makes that recovery hang.
+	 */
+	ramoops_mem: ramoops@b0000000 {
+		compatible = "ramoops";
+		reg = <0x0 0xb0000000 0x0 0x400000>;
+		record-size = <0x0>;
+		console-size = <0x200000>;
+		ftrace-size = <0x0>;
+		pmsg-size = <0x200000>;
+		mem-type = <0>;
+		no-map;
+	};
+
 	hyp_mem: hyp_region@80000000 {
 		no-map;
 		reg = <0x0 0x80000000 0x0 0x600000>;
