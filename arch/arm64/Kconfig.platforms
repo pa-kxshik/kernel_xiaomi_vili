@@ -195,6 +195,14 @@ config ARCH_LAHAINA
 	  LAHAINA chipset. If you do not wish to build a kernel that
 	  runs on this chipset or if you are unsure, say 'N' here.
 
+config MACH_XIAOMI_VILI
+	bool "Xiaomi 11T Pro (vili)"
+	depends on ARCH_LAHAINA
+	help
+	  Build the vili-specific audio, input and haptics code. This does
+	  the same as passing TARGET_PRODUCT=vili, for build systems that
+	  pass their own TARGET_PRODUCT to the kernel.
+
 config ARCH_QTI_VM
 	bool "Enable Virtual Machines Support for Qualcomm Technologies, Inc."
 	depends on ARCH_QCOM
