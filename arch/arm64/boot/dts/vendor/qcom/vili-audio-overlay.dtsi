@@ -68,16 +68,6 @@
 				  <&bolero>, <&cs35l41_1>, <&cs35l41_2>;
 };
 
-/*
- * The cs35l41 speaker amps play from TERT_MI2S_RX on SD0. Stock sets this on
- * the single dai_mi2s2 node of its audio kernel; this one splits the port
- * into rx/tx nodes and the rx node defaults to no lines, which fails every
- * speaker stream with "can't set Tertiary MI2S_RX hw params: -22".
- */
-&dai_mi2s2_rx {
-	qcom,msm-mi2s-lines = <1>;
-};
-
 &wsa_swr_gpios {
 	status = "disabled";
 };
