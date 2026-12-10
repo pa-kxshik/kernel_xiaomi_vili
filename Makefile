@@ -1347,11 +1347,29 @@ headerdep:
 #Default location for installed headers
 export INSTALL_HDR_PATH = $(objtree)/usr
 
+# For Android userspace, leave out the asm headers and every linux/ header
+# that bionic ships a sanitized copy of; mixing raw and sanitized copies of
+# those does not compile. Other directories keep their QTI additions.
+# The headers are generated into usr/.staging and copied without those, never
+# deleted afterwards: the Android build runs headers_install a second time
+# while userspace is already compiling against $(INSTALL_HDR_PATH)/include.
+BIONIC_UAPI_DIR ?= $(abs_srctree)/../../../bionic/libc/kernel/uapi
+
 quiet_cmd_headers_install = INSTALL $(INSTALL_HDR_PATH)/include
       cmd_headers_install = \
 	mkdir -p $(INSTALL_HDR_PATH); \
-	rsync -mrl --include='*/' --include='*\.h' --exclude='*' \
-	usr/include $(INSTALL_HDR_PATH)
+	excl=usr/.staging/exclude; \
+	printf '%s\n' /include/asm/ /include/asm-generic/ > $$excl; \
+	if [ -d $(BIONIC_UAPI_DIR)/linux ]; then \
+		(cd usr/.staging/include && find linux -name '*.h') | \
+		while read h; do \
+			if [ -e $(BIONIC_UAPI_DIR)/$$h ]; then echo "/include/$$h"; fi; \
+		done >> $$excl; \
+	fi; \
+	sed 's,^/,$(INSTALL_HDR_PATH)/,; s,/$$,,' $$excl | xargs rm -rf; \
+	rsync -mrl --exclude-from=$$excl \
+	--include='*/' --include='*\.h' --exclude='*' \
+	usr/.staging/include $(INSTALL_HDR_PATH)
 
 PHONY += headers_install
 headers_install: headers
