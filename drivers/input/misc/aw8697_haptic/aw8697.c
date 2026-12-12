@@ -782,6 +782,23 @@ static int aw8697_haptic_set_bst_peak_cur(struct aw8697 *aw8697,
 	return 0;
 }
 
+/*
+ * User vibration strength in percent, applied on top of every gain the
+ * driver programs (taps, ringtones, games). Set by the device's settings
+ * app at /sys/module/aw8697_haptic/parameters/strength.
+ */
+static unsigned int strength = 100;
+module_param(strength, uint, 0644);
+MODULE_PARM_DESC(strength, "Vibration strength in percent (10-100)");
+
+static void aw8697_write_gain(struct aw8697 *aw8697, unsigned int gain)
+{
+	unsigned int pct = clamp_t(unsigned int, READ_ONCE(strength), 10, 100);
+
+	gain = gain * pct / 100;
+	aw8697_i2c_write(aw8697, AW8697_REG_DATDBG, min_t(unsigned int, gain, 0xff));
+}
+
 static int aw8697_haptic_set_gain(struct aw8697 *aw8697, unsigned char gain)
 {
 	int comp_gain = 0;
@@ -797,11 +814,11 @@ static int aw8697_haptic_set_gain(struct aw8697 *aw8697, unsigned char gain)
 		}
 		pr_info("%s: enable vbat comp, level = %x comp level = %x",
 			__func__, gain, comp_gain);
-		aw8697_i2c_write(aw8697, AW8697_REG_DATDBG, comp_gain);
+		aw8697_write_gain(aw8697, comp_gain);
 	} else {
 		pr_debug("%s: disable compsensation, vbat=%d, vbat_min=%d, vbat_ref=%d",
 			__func__, aw8697->vbat, AW8697_VBAT_MIN, AW8697_VBAT_REFER);
-		aw8697_i2c_write(aw8697, AW8697_REG_DATDBG, gain);
+		aw8697_write_gain(aw8697, gain);
 	}
 	return 0;
 }
@@ -3229,11 +3246,11 @@ static void set_gain(struct work_struct * work)
 		}
 		pr_info("%s: enable vbat comp, level = %x comp_level = %x", __func__,
 			aw8697->level, comp_gain);
-		aw8697_i2c_write(aw8697, AW8697_REG_DATDBG, comp_gain);
+		aw8697_write_gain(aw8697, comp_gain);
 	} else {
 		pr_debug("%s: disable compsensation, vbat=%d, vbat_min=%d, vbat_ref=%d",
 			__func__, aw8697->vbat, AW8697_VBAT_MIN, AW8697_VBAT_REFER);
-		aw8697_i2c_write(aw8697, AW8697_REG_DATDBG, aw8697->level);
+		aw8697_write_gain(aw8697, aw8697->level);
 	}
 }
 
