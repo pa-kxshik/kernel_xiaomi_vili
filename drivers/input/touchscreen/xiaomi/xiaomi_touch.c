@@ -384,6 +384,34 @@ struct device_attribute *attr, const char *buf, size_t count)
 	return count;
 }
 
+static ssize_t double_tap_show(struct device *dev,
+struct device_attribute *attr, char *buf)
+{
+	struct xiaomi_touch_pdata *pdata = dev_get_drvdata(dev);
+	return snprintf(buf, PAGE_SIZE, "%d\n", pdata->double_tap);
+}
+
+/*
+ * Double tap to wake. The touch driver keeps the panel in gesture mode
+ * while the screen is off and reports KEY_WAKEUP on a double tap.
+ */
+static ssize_t double_tap_store(struct device *dev,
+struct device_attribute *attr, const char *buf, size_t count)
+{
+	struct xiaomi_touch_pdata *pdata = dev_get_drvdata(dev);
+	struct xiaomi_touch_interface *touch_data = pdata->touch_data[0];
+	int input;
+
+	if (kstrtoint(buf, 10, &input))
+		return -EINVAL;
+	if (!touch_data || !touch_data->setModeValue)
+		return -ENODEV;
+
+	pdata->double_tap = !!input;
+	touch_data->setModeValue(Touch_Doubletap_Mode, pdata->double_tap);
+	return count;
+}
+
 int update_prox_sensor_value(int value)
 {
 	struct xiaomi_touch *dev = NULL;
@@ -1075,6 +1103,9 @@ static DEVICE_ATTR(set_update, (S_IRUGO | S_IWUSR | S_IWGRP),
 static DEVICE_ATTR(bump_sample_rate, (S_IRUGO | S_IWUSR | S_IWGRP),
 		   bump_sample_rate_start, bump_sample_rate_store);
 
+static DEVICE_ATTR(double_tap, (S_IRUGO | S_IWUSR | S_IWGRP),
+		   double_tap_show, double_tap_store);
+
 static DEVICE_ATTR(touch_thp_tx_num, (S_IRUGO), xiaomi_touch_tx_num_show, NULL);
 
 static DEVICE_ATTR(touch_thp_rx_num, (S_IRUGO), xiaomi_touch_rx_num_show, NULL);
@@ -1112,6 +1143,7 @@ static struct attribute *touch_attr_group[] = {
 	&dev_attr_panel_color.attr,
 	&dev_attr_set_update.attr,
 	&dev_attr_bump_sample_rate.attr,
+	&dev_attr_double_tap.attr,
 	&dev_attr_panel_display.attr,
 	&dev_attr_touch_vendor.attr,
 	&dev_attr_update_rawdata.attr,

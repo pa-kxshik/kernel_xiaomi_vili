@@ -170,6 +170,7 @@ struct xiaomi_touch_pdata{
 	bool prox_changed;
 	bool set_update;
 	bool bump_sample_rate;
+	bool double_tap;
 	const char *name;
 	int fod_press_status_value;
 	struct proc_dir_entry  *last_touch_events_proc;
